@@ -1,0 +1,314 @@
+import React, { useState } from 'react';
+import { Search, Copy, Check, BookOpen, Info } from 'lucide-react';
+
+const App = () => {
+  const [searchTerm, setSearchTerm] = useState('');
+  const [copied, setCopied] = useState(false);
+  const [copiedId, setCopiedId] = useState(null);
+  const [activeTab, setActiveTab] = useState('all'); // 'all', 'p1-3', 'p4-6', 'secondary'
+
+  // ข้อมูลตัวชี้วัด (Database)
+  const standardData = {
+    code: "ว 4.2",
+    description: "เข้าใจและใช้แนวคิดเชิงคำนวณในการแก้ปัญหาที่พบในชีวิตจริงอย่างเป็นขั้นตอนและเป็นระบบ ใช้เทคโนโลยีสารสนเทศและการสื่อสารในการเรียนรู้ การทำงาน และการแก้ปัญหาได้อย่างมีประสิทธิภาพ รู้เท่าทัน และมีจริยธรรม"
+  };
+
+  const indicators = [
+    // --- ประถมศึกษาปีที่ 1 ---
+    { level: "ป.1", id: "1", desc: "แก้ปัญหาอย่างง่ายโดยใช้การลองผิดลองถูก การเปรียบเทียบ" },
+    { level: "ป.1", id: "2", desc: "แสดงลำดับขั้นตอนการทำงานหรือการแก้ปัญหาอย่างง่ายโดยใช้ภาพ สัญลักษณ์ หรือข้อความ" },
+    { level: "ป.1", id: "3", desc: "เขียนโปรแกรมอย่างง่าย โดยใช้ซอฟต์แวร์หรือสื่อ" },
+    { level: "ป.1", id: "4", desc: "ใช้เทคโนโลยีในการสร้าง จัดเก็บ เรียกใช้ข้อมูลตามวัตถุประสงค์" },
+    { level: "ป.1", id: "5", desc: "ใช้เทคโนโลยีสารสนเทศอย่างปลอดภัย ปฏิบัติตามข้อตกลงในการใช้คอมพิวเตอร์ร่วมกัน ดูแลรักษาอุปกรณ์เบื้องต้น ใช้งานอย่างเหมาะสม" },
+
+    // --- ประถมศึกษาปีที่ 2 ---
+    { level: "ป.2", id: "1", desc: "แสดงลำดับขั้นตอนการทำงานหรือการแก้ปัญหาอย่างง่ายโดยใช้ภาพ สัญลักษณ์ หรือข้อความ" },
+    { level: "ป.2", id: "2", desc: "เขียนโปรแกรมอย่างง่าย โดยใช้ซอฟต์แวร์หรือสื่อ และตรวจหาข้อผิดพลาดของโปรแกรม" },
+    { level: "ป.2", id: "3", desc: "ใช้เทคโนโลยีในการสร้าง จัดหมวดหมู่ ค้นหา จัดเก็บ เรียกใช้ข้อมูลตามวัตถุประสงค์" },
+    { level: "ป.2", id: "4", desc: "ใช้เทคโนโลยีสารสนเทศอย่างปลอดภัย ปฏิบัติตามข้อตกลงในการใช้คอมพิวเตอร์ร่วมกัน ดูแลรักษาอุปกรณ์เบื้องต้น ใช้งานอย่างเหมาะสม" },
+
+    // --- ประถมศึกษาปีที่ 3 ---
+    { level: "ป.3", id: "1", desc: "แสดงอัลกอริทึมในการทำงานหรือการแก้ปัญหาอย่างง่ายโดยใช้ภาพ สัญลักษณ์ หรือข้อความ" },
+    { level: "ป.3", id: "2", desc: "เขียนโปรแกรมอย่างง่าย โดยใช้ซอฟต์แวร์หรือสื่อ และตรวจหาข้อผิดพลาดของโปรแกรม" },
+    { level: "ป.3", id: "3", desc: "ใช้อินเทอร์เน็ตค้นหาความรู้" },
+    { level: "ป.3", id: "4", desc: "รวบรวม ประมวลผล และนำเสนอข้อมูล โดยใช้ซอฟต์แวร์ตามวัตถุประสงค์" },
+    { level: "ป.3", id: "5", desc: "ใช้เทคโนโลยีสารสนเทศอย่างปลอดภัย ปฏิบัติตามข้อตกลงในการใช้อินเทอร์เน็ต" },
+
+    // --- ประถมศึกษาปีที่ 4 ---
+    { level: "ป.4", id: "1", desc: "ใช้เหตุผลเชิงตรรกะในการแก้ปัญหา การอธิบายการทำงาน การคาดการณ์ผลลัพธ์ จากปัญหาอย่างง่าย" },
+    { level: "ป.4", id: "2", desc: "ออกแบบและเขียนโปรแกรมอย่างง่าย โดยใช้ซอฟต์แวร์หรือสื่อ และตรวจหาข้อผิดพลาดและแก้ไข" },
+    { level: "ป.4", id: "3", desc: "ใช้อินเทอร์เน็ตค้นหาความรู้ และประเมินความน่าเชื่อถือของข้อมูล" },
+    { level: "ป.4", id: "4", desc: "รวบรวม ประมวลผล และนำเสนอข้อมูลและสารสนเทศ โดยใช้ซอฟต์แวร์ที่หลากหลาย เพื่อแก้ปัญหาในชีวิตประจำวัน" },
+    { level: "ป.4", id: "5", desc: "ใช้เทคโนโลยีสารสนเทศอย่างปลอดภัย เข้าใจสิทธิและหน้าที่ของตน เคารพในสิทธิของผู้อื่น แจ้งผู้เกี่ยวข้องเมื่อพบข้อมูลหรือบุคคลที่ไม่เหมาะสม" },
+
+    // --- ประถมศึกษาปีที่ 5 ---
+    { level: "ป.5", id: "1", desc: "ใช้เหตุผลเชิงตรรกะในการแก้ปัญหา การอธิบายการทำงาน การคาดการณ์ผลลัพธ์ จากปัญหาอย่างง่าย" },
+    { level: "ป.5", id: "2", desc: "ออกแบบและเขียนโปรแกรมที่มีการใช้เหตุผลเชิงตรรกะอย่างง่าย ตรวจหาข้อผิดพลาดและแก้ไข" },
+    { level: "ป.5", id: "3", desc: "ใช้อินเทอร์เน็ตค้นหาข้อมูล ติดต่อสื่อสารและทำงานร่วมกัน ประเมินความน่าเชื่อถือของข้อมูล" },
+    { level: "ป.5", id: "4", desc: "รวบรวม ประมวลผล นำเสนอข้อมูลและสารสนเทศ ตามวัตถุประสงค์โดยใช้ซอฟต์แวร์หรือบริการบนอินเทอร์เน็ตที่หลากหลาย เพื่อแก้ปัญหาในชีวิตประจำวัน" },
+    { level: "ป.5", id: "5", desc: "ใช้เทคโนโลยีสารสนเทศอย่างปลอดภัย มีมารยาท เข้าใจสิทธิและหน้าที่ของตน เคารพในสิทธิของผู้อื่น แจ้งผู้เกี่ยวข้องเมื่อพบข้อมูลหรือบุคคลที่ไม่เหมาะสม" },
+
+    // --- ประถมศึกษาปีที่ 6 ---
+    { level: "ป.6", id: "1", desc: "ใช้เหตุผลเชิงตรรกะในการแก้ปัญหา การอธิบายการทำงาน การคาดการณ์ผลลัพธ์ จากปัญหาอย่างง่าย" },
+    { level: "ป.6", id: "2", desc: "ออกแบบและเขียนโปรแกรมอย่างง่าย เพื่อแก้ปัญหาในชีวิตประจำวัน ตรวจหาข้อผิดพลาดของโปรแกรมและแก้ไข" },
+    { level: "ป.6", id: "3", desc: "ใช้อินเทอร์เน็ตในการค้นหาข้อมูลอย่างมีประสิทธิภาพ" },
+    { level: "ป.6", id: "4", desc: "ใช้เทคโนโลยีสารสนเทศทำงานร่วมกันอย่างปลอดภัย เข้าใจสิทธิและหน้าที่ของตน เคารพในสิทธิของผู้อื่น แจ้งผู้เกี่ยวข้องเมื่อพบข้อมูลหรือบุคคลที่ไม่เหมาะสม" },
+
+    // --- มัธยมศึกษาปีที่ 1 ---
+    { level: "ม.1", id: "1", desc: "ออกแบบอัลกอริทึมที่ใช้แนวคิดเชิงนามธรรมเพื่อแก้ปัญหาหรืออธิบายการทำงานที่พบในชีวิตจริง" },
+    { level: "ม.1", id: "2", desc: "ออกแบบและเขียนโปรแกรมอย่างง่าย เพื่อแก้ปัญหาทางคณิตศาสตร์หรือวิทยาศาสตร์" },
+    { level: "ม.1", id: "3", desc: "รวบรวมข้อมูลปฐมภูมิ ประมวลผล ประเมินผล นำเสนอข้อมูลและสารสนเทศ ตามวัตถุประสงค์โดยใช้ซอฟต์แวร์หรือบริการบนอินเทอร์เน็ตที่หลากหลาย" },
+    { level: "ม.1", id: "4", desc: "ใช้เทคโนโลยีสารสนเทศอย่างปลอดภัย ใช้สื่อและแหล่งข้อมูลตามข้อกำหนดและข้อตกลง" },
+
+    // --- มัธยมศึกษาปีที่ 2 ---
+    { level: "ม.2", id: "1", desc: "ออกแบบอัลกอริทึมที่ใช้แนวคิดเชิงคำนวณในการแก้ปัญหา หรือการทำงานที่พบในชีวิตจริง" },
+    { level: "ม.2", id: "2", desc: "ออกแบบและเขียนโปรแกรมที่ใช้ตรรกะและฟังก์ชันในการแก้ปัญหา" },
+    { level: "ม.2", id: "3", desc: "อภิปรายองค์ประกอบและหลักการทำงานของระบบคอมพิวเตอร์ และเทคโนโลยีการสื่อสาร เพื่อประยุกต์ใช้งานหรือแก้ปัญหาเบื้องต้น" },
+    { level: "ม.2", id: "4", desc: "ใช้เทคโนโลยีสารสนเทศอย่างปลอดภัย มีความรับผิดชอบ สร้างและแสดงสิทธิในการเผยแพร่ผลงาน" },
+
+    // --- มัธยมศึกษาปีที่ 3 ---
+    { level: "ม.3", id: "1", desc: "พัฒนาแอปพลิเคชันที่มีการบูรณาการกับวิชาอื่นอย่างสร้างสรรค์" },
+    { level: "ม.3", id: "2", desc: "รวบรวมข้อมูล ประมวลผล ประเมินผล นำเสนอข้อมูลและสารสนเทศ ตามวัตถุประสงค์โดยใช้ซอฟต์แวร์หรือบริการบนอินเทอร์เน็ตที่หลากหลาย" },
+    { level: "ม.3", id: "3", desc: "ประเมินความน่าเชื่อถือของข้อมูล วิเคราะห์สื่อและผลกระทบจากการให้ข่าวสารที่ผิด เพื่อการใช้งานอย่างรู้เท่าทัน" },
+    { level: "ม.3", id: "4", desc: "ใช้เทคโนโลยีสารสนเทศอย่างปลอดภัยและมีความรับผิดชอบต่อสังคม ปฏิบัติตามกฎหมายเกี่ยวกับคอมพิวเตอร์ ใช้ลิขสิทธิ์ของผู้อื่นโดยชอบธรรม" },
+
+    // --- มัธยมศึกษาปีที่ 4 ---
+    { level: "ม.4", id: "1", desc: "ประยุกต์ใช้แนวคิดเชิงคำนวณในการพัฒนาโครงงานที่มีการบูรณาการกับวิชาอื่นอย่างสร้างสรรค์ และเชื่อมโยงกับชีวิตจริง" },
+
+    // --- มัธยมศึกษาปีที่ 5 ---
+    { level: "ม.5", id: "1", desc: "รวบรวม วิเคราะห์ข้อมูล และใช้ความรู้ด้านวิทยาการคอมพิวเตอร์ สื่อดิจิทัล เทคโนโลยีสารสนเทศในการแก้ปัญหาหรือเพิ่มมูลค่าให้กับบริการหรือผลิตภัณฑ์ที่ใช้ในชีวิตจริงอย่างสร้างสรรค์" },
+
+    // --- มัธยมศึกษาปีที่ 6 ---
+    { level: "ม.6", id: "1", desc: "ใช้เทคโนโลยีสารสนเทศในการนำเสนอและแบ่งปันข้อมูลอย่างปลอดภัย มีจริยธรรม และวิเคราะห์การเปลี่ยนแปลงเทคโนโลยีสารสนเทศที่มีผลต่อการดำเนินชีวิต อาชีพ สังคม และวัฒนธรรม" }
+  ];
+
+  // Logic การกรองข้อมูล
+  const filteredIndicators = indicators.filter(item => {
+    // Search Filter
+    const matchesSearch = 
+      item.level.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      item.desc.toLowerCase().includes(searchTerm.toLowerCase());
+    
+    // Category Filter
+    let matchesTab = true;
+    if (activeTab === 'p1-3') {
+      matchesTab = ['ป.1', 'ป.2', 'ป.3'].includes(item.level);
+    } else if (activeTab === 'p4-6') {
+      matchesTab = ['ป.4', 'ป.5', 'ป.6'].includes(item.level);
+    } else if (activeTab === 'secondary') {
+      matchesTab = item.level.includes('ม.');
+    }
+
+    return matchesSearch && matchesTab;
+  });
+
+  // Logic การคัดลอกข้อมูล (ทั้งหมด)
+  const handleCopy = () => {
+    let textToCopy = `มาตรฐาน ${standardData.code}: ${standardData.description}\n\n`;
+    textToCopy += `ระดับชั้น\tตัวชี้วัด\tรายละเอียด\n`;
+    
+    filteredIndicators.forEach(item => {
+      textToCopy += `${item.level}\tว 4.2 ${item.level}/${item.id}\t${item.desc}\n`;
+    });
+
+    navigator.clipboard.writeText(textToCopy).then(() => {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    });
+  };
+
+  // Logic การคัดลอกรายข้อ (Single Item)
+  const handleCopyItem = (item) => {
+    // Format: ป.1/1 แก้ปัญหา...
+    const textToCopy = `${item.level}/${item.id} ${item.desc}`;
+    navigator.clipboard.writeText(textToCopy).then(() => {
+      setCopiedId(`${item.level}-${item.id}`);
+      setTimeout(() => setCopiedId(null), 2000);
+    });
+  };
+
+  return (
+    <div className="min-h-screen bg-slate-50 font-sans text-slate-800 pb-10">
+      
+      {/* Header Section */}
+      <header className="bg-gradient-to-r from-emerald-600 to-teal-500 text-white shadow-lg sticky top-0 z-20">
+        <div className="max-w-5xl mx-auto px-4 py-4 md:py-6">
+          <div className="flex flex-col md:flex-row justify-between items-center gap-4">
+            <div>
+              <h1 className="text-2xl md:text-3xl font-bold flex items-center gap-2">
+                <BookOpen className="w-8 h-8 flex-shrink-0" />
+                <span className="truncate">ตัวชี้วัดวิทยาการคำนวณ</span>
+              </h1>
+              <p className="text-emerald-100 mt-1 text-sm md:text-base hidden sm:block">
+                ฉบับปรับปรุง พ.ศ. 2560 (ถูกต้องตามหลักสูตรแกนกลาง)
+              </p>
+            </div>
+            <div className="bg-white/20 px-3 py-1 rounded-full text-xs font-medium border border-white/30 whitespace-nowrap">
+               อัปเดตล่าสุด: Verified
+            </div>
+          </div>
+        </div>
+      </header>
+
+      {/* Main Content */}
+      <main className="max-w-5xl mx-auto px-4 mt-6 md:mt-8">
+        
+        {/* Standard Card */}
+        <div className="bg-white rounded-xl shadow-md p-4 md:p-6 mb-8 border-l-4 border-emerald-500 relative overflow-hidden">
+          <div className="absolute right-0 top-0 opacity-5 pointer-events-none">
+            <Info className="w-32 h-32" />
+          </div>
+          <div className="flex items-start gap-3 relative z-10">
+            <Info className="w-6 h-6 text-emerald-600 flex-shrink-0 mt-1" />
+            <div>
+              <h2 className="text-lg font-bold text-slate-900 mb-2">มาตรฐาน ว 4.2</h2>
+              <p className="text-slate-600 leading-relaxed text-sm md:text-base">
+                {standardData.description}
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* Controls: Combined Tabs and Search in one flow */}
+        <div className="flex flex-wrap gap-4 mb-6 items-center">
+          
+          {/* Tabs Container */}
+          <div className="overflow-x-auto pb-2 sm:pb-0 max-w-full">
+            <div className="flex bg-slate-200 p-1 rounded-lg min-w-max">
+              <button 
+                onClick={() => setActiveTab('all')}
+                className={`px-3 md:px-4 py-2 rounded-md text-sm font-medium transition-all ${activeTab === 'all' ? 'bg-white text-emerald-600 shadow-sm' : 'text-slate-600 hover:text-emerald-600'}`}
+              >
+                ทั้งหมด
+              </button>
+              <button 
+                onClick={() => setActiveTab('p1-3')}
+                className={`px-3 md:px-4 py-2 rounded-md text-sm font-medium transition-all ${activeTab === 'p1-3' ? 'bg-white text-emerald-600 shadow-sm' : 'text-slate-600 hover:text-emerald-600'}`}
+              >
+                ประถมต้น (ป.1-3)
+              </button>
+              <button 
+                onClick={() => setActiveTab('p4-6')}
+                className={`px-3 md:px-4 py-2 rounded-md text-sm font-medium transition-all ${activeTab === 'p4-6' ? 'bg-white text-emerald-600 shadow-sm' : 'text-slate-600 hover:text-emerald-600'}`}
+              >
+                ประถมปลาย (ป.4-6)
+              </button>
+              <button 
+                onClick={() => setActiveTab('secondary')}
+                className={`px-3 md:px-4 py-2 rounded-md text-sm font-medium transition-all ${activeTab === 'secondary' ? 'bg-white text-emerald-600 shadow-sm' : 'text-slate-600 hover:text-emerald-600'}`}
+              >
+                มัธยม (ม.1-6)
+              </button>
+            </div>
+          </div>
+
+          {/* Search Input & Copy Button - Placed immediately after tabs */}
+          <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto flex-grow sm:flex-grow-0">
+            <div className="relative w-full sm:w-64 group">
+              <input
+                type="text"
+                placeholder="ค้นหา (เช่น ป.5, อัลกอริทึม)..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="w-full pl-10 pr-4 py-2 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent shadow-sm transition-all"
+              />
+              <Search className="w-5 h-5 text-slate-400 absolute left-3 top-2.5 group-focus-within:text-emerald-500 transition-colors" />
+            </div>
+
+            <button
+              onClick={handleCopy}
+              className={`flex justify-center items-center gap-2 px-4 py-2 rounded-lg font-medium text-white shadow-md transition-all active:scale-95 whitespace-nowrap ${
+                copied ? 'bg-slate-700 hover:bg-slate-800' : 'bg-emerald-600 hover:bg-emerald-700'
+              }`}
+            >
+              {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
+              <span>{copied ? 'คัดลอกแล้ว' : 'คัดลอกตาราง'}</span>
+            </button>
+          </div>
+
+        </div>
+
+        {/* Data Table */}
+        <div className="bg-white rounded-xl shadow-lg overflow-hidden border border-slate-200">
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse min-w-[600px]">
+              <thead>
+                <tr className="bg-slate-100 text-slate-600 text-sm uppercase tracking-wider border-b border-slate-200">
+                  <th className="p-4 font-bold w-20 md:w-24">ชั้น</th>
+                  <th className="p-4 font-bold w-28 md:w-32 hidden sm:table-cell">รหัส</th>
+                  <th className="p-4 font-bold">รายละเอียดตัวชี้วัด</th>
+                  <th className="p-4 w-12"></th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {filteredIndicators.length > 0 ? (
+                  filteredIndicators.map((item, index) => (
+                    <tr 
+                      key={`${item.level}-${item.id}`} 
+                      className="hover:bg-slate-50 transition-colors group relative"
+                    >
+                      <td className="p-3 md:p-4 align-top">
+                        <span className={`inline-block px-2 md:px-3 py-1 rounded-full text-xs font-bold whitespace-nowrap ${
+                          ['ป.1', 'ป.2', 'ป.3'].includes(item.level) ? 'bg-orange-100 text-orange-700' :
+                          ['ป.4', 'ป.5', 'ป.6'].includes(item.level) ? 'bg-blue-100 text-blue-700' :
+                          'bg-indigo-100 text-indigo-700'
+                        }`}>
+                          {item.level}
+                        </span>
+                      </td>
+                      <td className="p-3 md:p-4 align-top text-slate-500 font-mono text-sm hidden sm:table-cell group-hover:text-emerald-600 transition-colors whitespace-nowrap">
+                        ว 4.2 {item.level}/{item.id}
+                      </td>
+                      <td className="p-3 md:p-4 align-top text-slate-700 leading-relaxed text-sm md:text-base">
+                        <span className="sm:hidden font-mono text-xs text-slate-400 block mb-1">ว 4.2 {item.level}/{item.id}</span>
+                        {/* Highlight search term */}
+                        {searchTerm ? (
+                          <span dangerouslySetInnerHTML={{
+                            __html: item.desc.replace(new RegExp(`(${searchTerm})`, 'gi'), '<mark class="bg-yellow-200 rounded-sm">$1</mark>')
+                          }} />
+                        ) : (
+                          item.desc
+                        )}
+                      </td>
+                      <td className="p-3 md:p-4 align-top text-right">
+                        <button
+                          onClick={() => handleCopyItem(item)}
+                          className={`p-2 rounded-full hover:bg-slate-200 transition-all ${
+                            copiedId === `${item.level}-${item.id}` 
+                            ? 'opacity-100 text-green-600 bg-green-50' 
+                            : 'opacity-0 group-hover:opacity-100 text-slate-400 hover:text-emerald-600'
+                          }`}
+                          title="คัดลอกตัวชี้วัดนี้"
+                        >
+                          {copiedId === `${item.level}-${item.id}` ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
+                        </button>
+                      </td>
+                    </tr>
+                  ))
+                ) : (
+                  <tr>
+                    <td colSpan="4" className="p-12 text-center text-slate-500">
+                      <div className="flex flex-col items-center gap-3">
+                        <Search className="w-12 h-12 text-slate-300" />
+                        <p>ไม่พบข้อมูลที่ค้นหา "{searchTerm}"</p>
+                      </div>
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+          
+          {/* Footer of Table */}
+          <div className="bg-slate-50 px-6 py-4 border-t border-slate-200 text-sm text-slate-500 flex flex-col sm:flex-row justify-between items-center gap-2 text-center sm:text-left">
+            <span>แสดงทั้งหมด {filteredIndicators.length} รายการ</span>
+            <span className="text-xs">อ้างอิง: หลักสูตรแกนกลางฯ 2551 (ฉบับปรับปรุง 2560)</span>
+          </div>
+        </div>
+
+      </main>
+    </div>
+  );
+};
+
+export default App;
